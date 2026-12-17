@@ -32,21 +32,58 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
+
 function renderRow(item, today) {
+
   const done = item.status === "done";
   const overdue = !done && item.due < today;
+
   return `
     <tr class="${done ? "is-done" : ""}">
-      <td class="id">${escapeHtml(item.id)}</td>
-      <td class="title">${escapeHtml(item.title)}</td>
-      <td class="client">${escapeHtml(item.client)}</td>
-      <td class="brand-cell">${escapeHtml(item.brand)}</td>
-      <td class="type">${escapeHtml(item.type)}</td>
-      <td><span class="status ${item.status === "todo" ? "todo" : done ? "done" : ""}">${STATUS_LABELS[item.status]}</span></td>
-      <td><span class="priority ${item.priority}">${escapeHtml(item.priority)}</span></td>
-      <td class="owners">${item.owners.map(escapeHtml).join(" · ")}</td>
-      <td class="due ${overdue ? "is-overdue" : ""}">${formatDue(item.due)}</td>
-    </tr>`;
+
+      <td class="id" data-label="ID">
+        ${escapeHtml(item.id)}
+      </td>
+
+      <td class="title" data-label="Title">
+        ${escapeHtml(item.title)}
+      </td>
+
+      <td class="client" data-label="Client">
+        ${escapeHtml(item.client)}
+      </td>
+
+      <td class="brand-cell" data-label="Brand">
+        ${escapeHtml(item.brand)}
+      </td>
+
+      <td class="type" data-label="Type">
+        ${escapeHtml(item.type)}
+      </td>
+
+      <td data-label="Status">
+        <span class="status ${escapeHtml(item.status)}">
+          ${escapeHtml(STATUS_LABELS[item.status])}
+        </span>
+      </td>
+
+      <td data-label="Priority">
+        <span class="priority ${escapeHtml(item.priority)}">
+          ${escapeHtml(item.priority)}
+        </span>
+      </td>
+
+      <td class="owners" data-label="Owners">
+        ${item.owners.map(escapeHtml).join(" · ")}
+      </td>
+
+      <td class="due ${overdue ? "is-overdue" : ""}"
+          data-label="Due">
+        ${formatDue(item.due)}
+      </td>
+
+    </tr>
+  `;
 }
 
 
@@ -865,6 +902,122 @@ function setupInteractions() {
 }
 
 
+// ==========================================
+// Theme management
+// ==========================================
+
+function setupTheme() {
+
+  const root = document.documentElement;
+
+  const toggle = document.getElementById("theme-toggle");
+  const icon = document.getElementById("theme-icon");
+  const label = document.getElementById("theme-label");
+
+  function updateTheme(theme) {
+
+    root.dataset.theme = theme;
+
+    const isDark = theme === "dark";
+
+    icon.textContent = isDark ? "☀" : "☾";
+
+    label.textContent = isDark
+      ? "Light mode"
+      : "Dark mode";
+
+    toggle.setAttribute(
+      "aria-label",
+      isDark
+        ? "Switch to light theme"
+        : "Switch to dark theme"
+    );
+
+  }
+
+  toggle.addEventListener("click", () => {
+
+    const nextTheme =
+      root.dataset.theme === "dark"
+        ? "light"
+        : "dark";
+
+    updateTheme(nextTheme);
+
+    try {
+      localStorage.setItem(
+        "workspace-theme",
+        nextTheme
+      );
+    } catch {
+      // Theme still works if storage is unavailable.
+    }
+
+  });
+
+  updateTheme(
+    root.dataset.theme === "dark"
+      ? "dark"
+      : "light"
+  );
+}
+
+
+// ==========================================
+// Mobile navigation
+// ==========================================
+
+function setupMobileNavigation() {
+
+  const toggle = document.getElementById("menu-toggle");
+  const sidebar = document.getElementById("sidebar");
+
+  function setMenu(open) {
+
+    sidebar.classList.toggle("is-open", open);
+
+    toggle.setAttribute(
+      "aria-expanded",
+      String(open)
+    );
+
+    toggle.textContent = open
+      ? "✕ Close"
+      : "☰ Menu";
+
+  }
+
+  toggle.addEventListener("click", () => {
+
+    setMenu(
+      !sidebar.classList.contains("is-open")
+    );
+
+  });
+
+  sidebar.addEventListener("click", event => {
+
+    if (event.target.closest(".nav-link")) {
+      setMenu(false);
+    }
+
+  });
+
+  document.addEventListener("keydown", event => {
+
+    if (
+      event.key === "Escape" &&
+      sidebar.classList.contains("is-open")
+    ) {
+      setMenu(false);
+      toggle.focus();
+    }
+
+  });
+
+}
+
+
 async function main() {
 
   try {
@@ -920,5 +1073,8 @@ async function main() {
 
   }
 }
+
+setupTheme();
+setupMobileNavigation();
 
 main();

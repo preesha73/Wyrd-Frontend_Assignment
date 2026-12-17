@@ -7,10 +7,44 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=JetBrains+Mono:wght@400&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&display=swap" rel="stylesheet">
+  
+<script>
+  try {
+    const savedTheme = localStorage.getItem("workspace-theme");
+
+    const systemTheme = window.matchMedia(
+      "(prefers-color-scheme: dark)"
+    ).matches ? "dark" : "light";
+
+    document.documentElement.dataset.theme =
+      savedTheme || systemTheme;
+
+  } catch {
+    document.documentElement.dataset.theme = "light";
+  }
+</script>
+
   <link rel="stylesheet" href="styles.css">
 </head>
+
 <body>
-  <aside class="sidebar">
+
+  <div class="mobile-header">
+
+    <span class="mobile-brand">Workspace</span>
+
+    <button type="button"
+            id="menu-toggle"
+            class="menu-toggle"
+            aria-controls="sidebar"
+            aria-expanded="false">
+      ☰ Menu
+    </button>
+
+  </div>
+
+  <aside class="sidebar" id="sidebar">
+
     <div class="brand">Workspace</div>
     <nav>
       <p class="nav-label">Production</p>
@@ -29,11 +63,31 @@
   </aside>
 
   <main class="main">
-    <header class="page-head">
+    
+<header class="page-head">
+
+  <div class="header-content">
+
+    <div>
       <p class="eyebrow">Production</p>
       <h1>All work</h1>
       <p class="subtitle" id="subtitle"></p>
-    </header>
+    </div>
+
+    <button type="button"
+            class="theme-toggle"
+            id="theme-toggle"
+            aria-label="Switch to dark theme">
+
+      <span id="theme-icon" aria-hidden="true">☾</span>
+      <span id="theme-label">Dark mode</span>
+
+    </button>
+
+  </div>
+
+</header>
+
 
 
 <section class="work-overview" aria-label="Work overview">
