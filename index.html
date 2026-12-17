@@ -35,34 +35,107 @@
       <p class="subtitle" id="subtitle"></p>
     </header>
 
-<!-- Work overview -->
+
 <section class="work-overview" aria-label="Work overview">
 
-  <div class="overview-card overview-overdue">
+  <button type="button"
+          class="overview-card overview-overdue"
+          data-filter="overdue"
+          aria-pressed="false">
     <span class="overview-label">Overdue</span>
     <strong class="overview-value" id="overdue-count">0</strong>
     <span class="overview-description">Past their deadline</span>
-  </div>
+    <span class="overview-action">View tasks →</span>
+  </button>
 
-  <div class="overview-card overview-blocked">
+  <button type="button"
+          class="overview-card overview-blocked"
+          data-filter="blocked"
+          aria-pressed="false">
     <span class="overview-label">Blocked</span>
     <strong class="overview-value" id="blocked-count">0</strong>
     <span class="overview-description">Needs intervention</span>
-  </div>
+    <span class="overview-action">View tasks →</span>
+  </button>
 
-  <div class="overview-card overview-today">
+  <button type="button"
+          class="overview-card overview-today"
+          data-filter="today"
+          aria-pressed="false">
     <span class="overview-label">Due today</span>
     <strong class="overview-value" id="today-count">0</strong>
     <span class="overview-description">Today's deadlines</span>
-  </div>
+    <span class="overview-action">View tasks →</span>
+  </button>
 
-  <div class="overview-card overview-done">
+  <button type="button"
+          class="overview-card overview-urgent"
+          data-filter="urgent"
+          aria-pressed="false">
+    <span class="overview-label">Urgent</span>
+    <strong class="overview-value" id="urgent-count">0</strong>
+    <span class="overview-description">Highest priority</span>
+    <span class="overview-action">View tasks →</span>
+  </button>
+
+  <button type="button"
+          class="overview-card overview-done"
+          data-filter="done"
+          aria-pressed="false">
     <span class="overview-label">Completed</span>
     <strong class="overview-value" id="done-count">0</strong>
     <span class="overview-description">Finished work</span>
-  </div>
+    <span class="overview-action">View tasks →</span>
+  </button>
 
 </section>
+
+
+<!-- Search and filters -->
+<section class="filter-toolbar" id="filter-toolbar"
+         aria-label="Filter work">
+
+  <input type="search"
+         id="search-input"
+         placeholder="Search jobs, clients, owners..."
+         aria-label="Search work">
+
+  <select id="client-filter" aria-label="Filter by client">
+    <option value="all">All clients</option>
+  </select>
+
+  <select id="priority-filter" aria-label="Filter by priority">
+    <option value="all">All priorities</option>
+    <option value="urgent">Urgent</option>
+    <option value="high">High</option>
+    <option value="normal">Normal</option>
+    <option value="low">Low</option>
+  </select>
+
+  <select id="status-filter" aria-label="Filter by status">
+    <option value="all">All statuses</option>
+    <option value="todo">To do</option>
+    <option value="in_progress">In progress</option>
+    <option value="client_review">Client review</option>
+    <option value="blocked">Blocked</option>
+    <option value="done">Done</option>
+  </select>
+
+  <button type="button" id="clear-filters">
+    Clear filters
+  </button>
+
+</section>
+
+<div class="filter-results" aria-live="polite">
+  <span id="results-count"></span>
+  <span id="active-filter"></span>
+</div>
+
+<div id="no-results" class="section-empty" hidden>
+  <h2>No matching jobs</h2>
+  <p>Try changing your search or clearing the filters.</p>
+</div>
 
 
 <!-- High-priority work -->
@@ -71,7 +144,7 @@
   <div class="section-heading">
     <div>
       <p class="section-eyebrow">Action required</p>
-      <h2>Needs attention</h2>
+      <h2 id="attention-heading">Needs attention</h2>
     </div>
 
     <span class="section-count" id="attention-count"></span>

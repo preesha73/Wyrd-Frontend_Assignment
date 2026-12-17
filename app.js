@@ -1,5 +1,17 @@
 // Renders the "All work" page from data/work-items.json.
 // This is the starting point of the assignment: change anything you like.
+const dashboard = {
+  today: "",
+  items: [],
+  originalItems: [],
+  filters: {
+    search: "",
+    client: "all",
+    priority: "all",
+    status: "all",
+    summary: "all"
+  }
+};
 
 const STATUS_LABELS = {
   todo: "To do",
@@ -56,6 +68,13 @@ function renderOverview(items, today) {
   const completed = items.filter(item =>
     item.status === "done"
   ).length;
+
+  const urgent = items.filter(item =>
+    item.status !== "done" &&
+    item.priority === "urgent"
+  ).length;
+
+document.getElementById("urgent-count").textContent = urgent;
 
   document.getElementById("overdue-count").textContent = overdue;
 
@@ -287,7 +306,7 @@ function renderAttentionSection(items, today) {
 
   const toggle = document.getElementById("attention-toggle");
 
-  const pageSize = 6;
+  const pageSize = 3;
   let visibleCount = pageSize;
 
   count.textContent = `${attentionItems.length} items`;
@@ -500,6 +519,351 @@ function renderWorkGroups(items, today) {
 }
 
 
+// ==========================================
+// Dashboard filtering
+// ==========================================
+
+const SUMMARY_LABELS = {
+  overdue: "Overdue work",
+  blocked: "Blocked work",
+  today: "Due today",
+  urgent: "Urgent work",
+  done: "Completed work"
+};
+
+function matchesSummary(item) {
+
+  switch (dashboard.filters.summary) {
+
+    case "overdue":
+      return isOverdue(item, dashboard.today);
+
+    case "blocked":
+      return item.status === "blocked";
+
+    case "today":
+      return isDueToday(item, dashboard.today);
+
+    case "urgent":
+      return item.status !== "done" &&
+             item.priority === "urgent";
+
+    case "done":
+      return item.status === "done";
+
+    default:
+      return true;
+  }
+}
+
+function getFilteredItems() {
+
+  const filters = dashboard.filters;
+
+  const query = filters.search.trim().toLowerCase();
+
+  return dashboard.items.filter(item => {
+
+    const searchableText = [
+      item.id,
+      item.title,
+      item.client,
+      item.brand,
+      item.type,
+      STATUS_LABELS[item.status],
+      item.priority,
+      ...item.owners
+    ].join(" ").toLowerCase();
+
+    const matchesSearch =
+      !query || searchableText.includes(query);
+
+    const matchesClient =
+      filters.client === "all" ||
+      item.client === filters.client;
+
+    const matchesPriority =
+      filters.priority === "all" ||
+      item.priority === filters.priority;
+
+    const matchesStatus =
+      filters.status === "all" ||
+      item.status === filters.status;
+
+    return (
+      matchesSearch &&
+      matchesClient &&
+      matchesPriority &&
+      matchesStatus &&
+      matchesSummary(item)
+    );
+
+  });
+}
+
+
+function renderDashboard() {
+
+  const filteredItems = getFilteredItems();
+
+  const summary = dashboard.filters.summary;
+
+  const attentionSection =
+    document.getElementById("attention-section");
+
+  const workGroups =
+    document.getElementById("work-groups");
+
+  const noResults =
+    document.getElementById("no-results");
+
+  // Summary counts represent the entire current dataset.
+  renderOverview(dashboard.items, dashboard.today);
+
+  // Update selected summary cards.
+  document.querySelectorAll(".overview-card")
+    .forEach(card => {
+
+      card.setAttribute(
+        "aria-pressed",
+        String(card.dataset.filter === summary)
+      );
+
+    });
+
+  document.getElementById("results-count").textContent =
+    `Showing ${filteredItems.length} of ${dashboard.items.length} jobs`;
+
+  document.getElementById("active-filter").textContent =
+    SUMMARY_LABELS[summary] || "";
+
+  document.getElementById("attention-heading").textContent =
+    summary === "all"
+      ? "Needs attention"
+      : SUMMARY_LABELS[summary];
+
+  // Update client navigation selection.
+  document.querySelectorAll("#client-links .nav-link")
+    .forEach(link => {
+      link.classList.toggle(
+        "is-active",
+        link.dataset.client === dashboard.filters.client
+      );
+    });
+
+  // Handle no matching results.
+  noResults.hidden = filteredItems.length !== 0;
+
+  if (filteredItems.length === 0) {
+
+    attentionSection.hidden = true;
+    workGroups.hidden = true;
+
+    return;
+  }
+
+  // Show completed work separately.
+  if (summary === "done") {
+
+    attentionSection.hidden = true;
+    workGroups.hidden = false;
+
+    renderWorkGroups(filteredItems, dashboard.today);
+
+    workGroups.querySelectorAll(".work-group")
+      .forEach(group => {
+
+        const completed =
+          group.classList.contains("completed-group");
+
+        group.hidden = !completed;
+        group.open = completed;
+
+      });
+
+    return;
+  }
+
+  // Summary filters show only relevant attention cards.
+  if (summary !== "all") {
+
+    attentionSection.hidden = false;
+    workGroups.hidden = true;
+
+    renderAttentionSection(
+      filteredItems,
+      dashboard.today
+    );
+
+    return;
+  }
+
+  // Default dashboard view.
+  attentionSection.hidden = false;
+  workGroups.hidden = false;
+
+  renderAttentionSection(
+    filteredItems,
+    dashboard.today
+  );
+
+  renderWorkGroups(
+    filteredItems,
+    dashboard.today
+  );
+
+  // Expand matching groups when searching or filtering.
+  const hasFilters =
+    dashboard.filters.search !== "" ||
+    dashboard.filters.client !== "all" ||
+    dashboard.filters.priority !== "all" ||
+    dashboard.filters.status !== "all";
+
+  if (hasFilters) {
+
+    workGroups.querySelectorAll(".work-group")
+      .forEach(group => {
+        group.open = true;
+      });
+
+  }
+}
+
+
+// ==========================================
+// Dashboard interactions
+// ==========================================
+
+function scrollToResults() {
+
+  const target =
+    !document.getElementById("no-results").hidden
+      ? document.getElementById("no-results")
+      : dashboard.filters.summary === "done"
+        ? document.querySelector(".completed-group")
+        : document.getElementById("attention-section");
+
+  const reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+
+  target?.scrollIntoView({
+    behavior: reducedMotion ? "auto" : "smooth",
+    block: "start"
+  });
+}
+
+function resetFilters() {
+
+  dashboard.filters = {
+    search: "",
+    client: "all",
+    priority: "all",
+    status: "all",
+    summary: "all"
+  };
+
+  document.getElementById("search-input").value = "";
+
+  document.getElementById("client-filter").value = "all";
+
+  document.getElementById("priority-filter").value = "all";
+
+  document.getElementById("status-filter").value = "all";
+
+  renderDashboard();
+}
+
+function setupInteractions() {
+
+  // Clickable overview cards.
+  document.querySelectorAll(".overview-card")
+    .forEach(card => {
+
+      card.addEventListener("click", () => {
+
+        const selected = card.dataset.filter;
+
+        dashboard.filters.summary =
+          dashboard.filters.summary === selected
+            ? "all"
+            : selected;
+
+        renderDashboard();
+
+        scrollToResults();
+
+      });
+
+    });
+
+  // Live search.
+  document.getElementById("search-input")
+    .addEventListener("input", event => {
+
+      dashboard.filters.search = event.target.value;
+
+      renderDashboard();
+
+    });
+
+  // Dropdown filters.
+  const filterControls = {
+    "client-filter": "client",
+    "priority-filter": "priority",
+    "status-filter": "status"
+  };
+
+  Object.entries(filterControls)
+    .forEach(([id, key]) => {
+
+      document.getElementById(id)
+        .addEventListener("change", event => {
+
+          dashboard.filters[key] = event.target.value;
+
+          renderDashboard();
+
+        });
+
+    });
+
+  // Clear all filters.
+  document.getElementById("clear-filters")
+    .addEventListener("click", resetFilters);
+
+  // Client sidebar navigation.
+  document.querySelectorAll("#client-links .nav-link")
+    .forEach(link => {
+
+      link.addEventListener("click", event => {
+
+        event.preventDefault();
+
+        dashboard.filters.client = link.dataset.client;
+
+        document.getElementById("client-filter").value =
+          link.dataset.client;
+
+        renderDashboard();
+
+      });
+
+    });
+
+  // Restore all work from sidebar.
+  document.querySelector(".nav-link.is-active")
+    .addEventListener("click", event => {
+
+      event.preventDefault();
+
+      resetFilters();
+
+      window.scrollTo({ top: 0 });
+
+    });
+}
+
 
 async function main() {
 
@@ -513,7 +877,10 @@ async function main() {
 
     const { today, items } = await res.json();
 
-    // Original client navigation
+    dashboard.today = today;
+    dashboard.originalItems = items;
+    dashboard.items = [...items];
+
     const clients = [
       ...new Set(items.map(item => item.client))
     ];
@@ -521,21 +888,28 @@ async function main() {
     document.getElementById("subtitle").textContent =
       `${items.length} items across ${clients.length} clients`;
 
+    // Generate client sidebar links.
     document.getElementById("client-links").innerHTML =
       clients.map(client => `
-        <a class="nav-link" href="#">
+        <a class="nav-link"
+           href="#"
+           data-client="${escapeHtml(client)}">
           ${escapeHtml(client)}
         </a>
       `).join("");
 
-    // Render dashboard overview
-    renderOverview(items, today);
+    // Generate client dropdown options.
+    document.getElementById("client-filter").innerHTML =
+      '<option value="all">All clients</option>' +
+      clients.map(client => `
+        <option value="${escapeHtml(client)}">
+          ${escapeHtml(client)}
+        </option>
+      `).join("");
 
-    // Render high-priority work
-    renderAttentionSection(items, today);
+    setupInteractions();
 
-    // Render remaining work
-    renderWorkGroups(items, today);
+    renderDashboard();
 
   } catch (error) {
 
@@ -548,4 +922,3 @@ async function main() {
 }
 
 main();
-
