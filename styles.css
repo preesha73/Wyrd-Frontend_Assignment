@@ -161,3 +161,114 @@ h1 {
   text-align: right;
 }
 .due.is-overdue { color: var(--overdue); }
+
+
+/* ========================================
+   Work overview
+======================================== */
+
+.work-overview {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 24px 0 30px;
+}
+
+.overview-card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  padding: 18px 20px;
+  min-width: 0;
+
+  background: #faf8f0;
+  border: 1px solid var(--rule);
+  border-radius: 6px;
+
+  transition: border-color 0.2s ease,
+              transform 0.2s ease;
+}
+
+.overview-card:hover {
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+
+.overview-label {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.overview-value {
+  font: 400 38px/1.2 var(--serif);
+  color: var(--ink);
+}
+
+.overview-description {
+  font-size: 11px;
+  color: var(--ink-soft);
+}
+
+.overview-overdue {
+  border-top: 3px solid var(--overdue);
+}
+
+.overview-overdue .overview-value {
+  color: var(--overdue);
+}
+
+.overview-blocked {
+  border-top: 3px solid var(--accent);
+}
+
+.overview-blocked .overview-value {
+  color: var(--accent);
+}
+
+.overview-today {
+  border-top: 3px solid var(--ink-soft);
+}
+
+.overview-done {
+  border-top: 3px solid var(--done);
+}
+
+.overview-done .overview-value {
+  color: var(--done);
+}
+
+/* Responsive overview */
+
+@media (max-width: 1100px) {
+  .work-overview {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .work-overview {
+    gap: 10px;
+  }
+
+  .overview-card {
+    padding: 14px;
+  }
+
+  .overview-value {
+    font-size: 30px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .overview-card {
+    transition: none;
+  }
+
+  .overview-card:hover {
+    transform: none;
+  }
+}

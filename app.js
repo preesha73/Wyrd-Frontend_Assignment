@@ -37,16 +37,55 @@ function renderRow(item, today) {
     </tr>`;
 }
 
+
+// Calculate the work overview from the real dataset.
+function renderOverview(items, today) {
+
+  const overdue = items.filter(item =>
+    item.status !== "done" && item.due < today
+  ).length;
+
+  const blocked = items.filter(item =>
+    item.status === "blocked"
+  ).length;
+
+  const dueToday = items.filter(item =>
+    item.status !== "done" && item.due === today
+  ).length;
+
+  const completed = items.filter(item =>
+    item.status === "done"
+  ).length;
+
+  document.getElementById("overdue-count").textContent = overdue;
+
+  document.getElementById("blocked-count").textContent = blocked;
+
+  document.getElementById("today-count").textContent = dueToday;
+
+  document.getElementById("done-count").textContent = completed;
+}
+
+
 async function main() {
   const res = await fetch("data/work-items.json");
   const { today, items } = await res.json();
 
+  // Render the new summary cards
+  renderOverview(items, today);
+
   const clients = [...new Set(items.map((i) => i.client))];
-  document.getElementById("subtitle").textContent = `${items.length} items across ${clients.length} clients`;
+
+  document.getElementById("subtitle").textContent =
+    `${items.length} items across ${clients.length} clients`;
+
   document.getElementById("client-links").innerHTML = clients
     .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
     .join("");
-  document.getElementById("rows").innerHTML = items.map((item) => renderRow(item, today)).join("");
+
+  document.getElementById("rows").innerHTML =
+    items.map((item) => renderRow(item, today)).join("");
 }
 
 main();
+

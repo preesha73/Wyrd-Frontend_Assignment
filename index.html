@@ -35,7 +35,36 @@
       <p class="subtitle" id="subtitle"></p>
     </header>
 
-    <table class="work-table">
+<!-- Work overview -->
+<section class="work-overview" aria-label="Work overview">
+
+  <div class="overview-card overview-overdue">
+    <span class="overview-label">Overdue</span>
+    <strong class="overview-value" id="overdue-count">0</strong>
+    <span class="overview-description">Past their deadline</span>
+  </div>
+
+  <div class="overview-card overview-blocked">
+    <span class="overview-label">Blocked</span>
+    <strong class="overview-value" id="blocked-count">0</strong>
+    <span class="overview-description">Needs intervention</span>
+  </div>
+
+  <div class="overview-card overview-today">
+    <span class="overview-label">Due today</span>
+    <strong class="overview-value" id="today-count">0</strong>
+    <span class="overview-description">Today's deadlines</span>
+  </div>
+
+  <div class="overview-card overview-done">
+    <span class="overview-label">Completed</span>
+    <strong class="overview-value" id="done-count">0</strong>
+    <span class="overview-description">Finished work</span>
+  </div>
+
+</section>
+
+<table class="work-table">
       <thead>
         <tr>
           <th>ID</th>
