@@ -272,3 +272,384 @@ h1 {
     transform: none;
   }
 }
+
+/* ========================================
+   Priority-based dashboard
+======================================== */
+
+:root {
+  --surface: #faf8f0;
+  --surface-hover: #f0ede2;
+}
+
+/* Section headings */
+
+.attention-section {
+  margin: 32px 0 36px;
+}
+
+.section-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.section-heading h2 {
+  margin: 4px 0;
+  font: 400 30px/1.2 var(--serif);
+  color: var(--ink);
+}
+
+.section-eyebrow {
+  margin: 0;
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--overdue);
+}
+
+.section-count {
+  font: 12px var(--mono);
+  color: var(--ink-soft);
+}
+
+.section-description {
+  margin: 4px 0 18px;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+/* ========================================
+   Attention project cards
+======================================== */
+
+.attention-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.attention-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  min-width: 0;
+  padding: 18px;
+
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-top: 3px solid var(--accent);
+  border-radius: 6px;
+
+  transition: transform 0.2s ease,
+              box-shadow 0.2s ease;
+}
+
+.attention-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 5px 16px #23211c0a;
+}
+
+.attention-card.is-overdue,
+.attention-card.is-urgent {
+  border-top-color: var(--overdue);
+}
+
+.attention-card.is-blocked {
+  border-top-color: var(--accent);
+}
+
+.card-indicators {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.attention-tag {
+  padding: 4px 7px;
+  border-radius: 3px;
+
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.attention-tag.overdue,
+.attention-tag.urgent {
+  background: #c0392b12;
+  color: var(--overdue);
+}
+
+.attention-tag.blocked {
+  background: #b8742f15;
+  color: var(--accent);
+}
+
+.attention-tag.today {
+  background: var(--sidebar);
+  color: var(--ink-soft);
+}
+
+.card-id {
+  font: 10px var(--mono);
+  color: var(--muted);
+}
+
+.card-title {
+  margin: 0;
+  font: 400 21px/1.2 var(--serif);
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.card-client {
+  margin: 0;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+
+.card-type {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.card-status-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.card-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  border-top: 1px solid var(--rule);
+  padding-top: 12px;
+  margin-top: auto;
+}
+
+/* Owner initials */
+
+.owner-avatars {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.owner-avatar {
+  display: grid;
+  place-items: center;
+
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+
+  background: var(--sidebar);
+  border: 1px solid var(--rule);
+  color: var(--ink-soft);
+
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.card-deadline {
+  font: italic 14px var(--serif);
+  color: var(--ink-soft);
+}
+
+.card-deadline.is-overdue {
+  color: var(--overdue);
+}
+
+/* Show more button */
+
+.show-more {
+  display: block;
+  margin: 16px auto 0;
+  padding: 10px 20px;
+
+  background: transparent;
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+  color: var(--accent);
+
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+
+.show-more:hover {
+  background: var(--sidebar);
+}
+
+.show-more[hidden] {
+  display: none;
+}
+
+/* ========================================
+   Grouped work sections
+======================================== */
+
+.work-group {
+  border-top: 3px double var(--rule);
+  margin: 24px 0;
+  padding-top: 12px;
+}
+
+.group-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  padding: 10px 0;
+  cursor: pointer;
+  list-style: none;
+}
+
+.group-summary::-webkit-details-marker {
+  display: none;
+}
+
+.group-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  font: 400 26px var(--serif);
+  color: var(--ink);
+}
+
+.group-count {
+  font: 11px var(--mono);
+  color: var(--muted);
+}
+
+.group-chevron {
+  color: var(--ink-soft);
+  font-size: 15px;
+  transition: transform 0.2s;
+}
+
+.work-group[open] > .group-summary .group-chevron {
+  transform: rotate(180deg);
+}
+
+.completed-group .group-title {
+  color: var(--done);
+}
+
+/* Priority subsections */
+
+.priority-group {
+  margin: 18px 0 24px;
+}
+
+.priority-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 10px 0;
+  border-bottom: 1px solid var(--rule);
+
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.priority-heading::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--muted);
+}
+
+.priority-heading.urgent::before {
+  background: var(--overdue);
+}
+
+.priority-heading.high::before {
+  background: var(--accent);
+}
+
+.priority-heading.normal::before {
+  background: var(--ink-soft);
+}
+
+.priority-heading.low::before {
+  background: var(--faint);
+}
+
+.table-wrapper {
+  overflow-x: auto;
+}
+
+.work-table {
+  min-width: 760px;
+}
+
+.work-table tbody tr:hover {
+  background: var(--surface-hover);
+}
+
+/* Empty sections */
+
+.section-empty {
+  padding: 24px;
+  border: 1px dashed var(--rule);
+  border-radius: 4px;
+  color: var(--ink-soft);
+  text-align: center;
+  font: italic 16px var(--serif);
+}
+
+/* Keyboard accessibility */
+
+button:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+/* Responsive card layout */
+
+@media (max-width: 1200px) {
+  .attention-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .attention-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .section-heading h2 {
+    font-size: 25px;
+  }
+
+  .group-title {
+    font-size: 23px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .attention-card,
+  .group-chevron {
+    transition: none;
+  }
+
+  .attention-card:hover {
+    transform: none;
+  }
+}

@@ -67,24 +67,484 @@ function renderOverview(items, today) {
 }
 
 
+// ==========================================
+// Priority and deadline logic
+// ==========================================
+
+const PRIORITY_ORDER = {
+  urgent: 0,
+  high: 1,
+  normal: 2,
+  low: 3
+};
+
+const PRIORITY_LABELS = {
+  urgent: "Urgent priority",
+  high: "High priority",
+  normal: "Normal priority",
+  low: "Low priority"
+};
+
+function isOverdue(item, today) {
+  return item.status !== "done" && item.due < today;
+}
+
+function isDueToday(item, today) {
+  return item.status !== "done" && item.due === today;
+}
+
+// Determine whether a job requires immediate attention.
+function needsAttention(item, today) {
+  if (item.status === "done") {
+    return false;
+  }
+
+  return (
+    isOverdue(item, today) ||
+    item.status === "blocked" ||
+    item.priority === "urgent" ||
+    isDueToday(item, today)
+  );
+}
+
+// Overdue first, then blocked, due today and urgent.
+function attentionRank(item, today) {
+  if (isOverdue(item, today)) return 0;
+  if (item.status === "blocked") return 1;
+  if (isDueToday(item, today)) return 2;
+  if (item.priority === "urgent") return 3;
+
+  return 4;
+}
+
+// Sort by priority, then earliest deadline.
+function sortByPriority(items) {
+  return [...items].sort((a, b) => {
+    return (
+      PRIORITY_ORDER[a.priority] -
+      PRIORITY_ORDER[b.priority] ||
+      a.due.localeCompare(b.due) ||
+      a.id.localeCompare(b.id)
+    );
+  });
+}
+
+function sortAttention(items, today) {
+  return [...items].sort((a, b) => {
+    return (
+      attentionRank(a, today) -
+      attentionRank(b, today) ||
+      PRIORITY_ORDER[a.priority] -
+      PRIORITY_ORDER[b.priority] ||
+      a.due.localeCompare(b.due) ||
+      a.id.localeCompare(b.id)
+    );
+  });
+}
+
+// Calculate the number of overdue days.
+function daysOverdue(item, today) {
+  const dueDate = Date.parse(item.due);
+  const currentDate = Date.parse(today);
+
+  return Math.round(
+    (currentDate - dueDate) / 86400000
+  );
+}
+
+
+// ==========================================
+// Render attention project cards
+// ==========================================
+
+function renderAttentionCard(item, today) {
+
+  const overdue = isOverdue(item, today);
+  const blocked = item.status === "blocked";
+  const urgent = item.priority === "urgent";
+  const dueToday = isDueToday(item, today);
+
+  const indicators = [];
+
+  if (overdue) {
+    indicators.push(
+      '<span class="attention-tag overdue">Overdue</span>'
+    );
+  }
+
+  if (blocked) {
+    indicators.push(
+      '<span class="attention-tag blocked">Blocked</span>'
+    );
+  }
+
+  if (urgent) {
+    indicators.push(
+      '<span class="attention-tag urgent">Urgent</span>'
+    );
+  }
+
+  if (dueToday) {
+    indicators.push(
+      '<span class="attention-tag today">Due today</span>'
+    );
+  }
+
+  const lateDays = overdue
+    ? daysOverdue(item, today)
+    : 0;
+
+  const deadline = overdue
+    ? `${lateDays} ${lateDays === 1 ? "day" : "days"} overdue`
+    : dueToday
+      ? "Due today"
+      : `Due ${formatDue(item.due)}`;
+
+  const cardClass = overdue
+    ? "is-overdue"
+    : blocked
+      ? "is-blocked"
+      : urgent
+        ? "is-urgent"
+        : "";
+
+  return `
+    <article class="attention-card ${cardClass}">
+
+      <div class="card-indicators">
+        ${indicators.join("")}
+      </div>
+
+      <span class="card-id">
+        ${escapeHtml(item.id)}
+      </span>
+
+      <h3 class="card-title">
+        ${escapeHtml(item.title)}
+      </h3>
+
+      <p class="card-client">
+        ${escapeHtml(item.client)}
+        ·
+        ${escapeHtml(item.brand)}
+      </p>
+
+      <p class="card-type">
+        ${escapeHtml(item.type)}
+      </p>
+
+      <div class="card-status-row">
+
+        <span class="status ${escapeHtml(item.status)}">
+          ${escapeHtml(STATUS_LABELS[item.status])}
+        </span>
+
+        <span class="priority ${escapeHtml(item.priority)}">
+          ${escapeHtml(item.priority)}
+        </span>
+
+      </div>
+
+      <div class="card-footer">
+
+        <div class="owner-avatars">
+          ${item.owners.map(owner => `
+            <span class="owner-avatar"
+                  title="${escapeHtml(owner)}">
+              ${escapeHtml(owner)}
+            </span>
+          `).join("")}
+        </div>
+
+        <span
+          class="card-deadline ${overdue ? "is-overdue" : ""}"
+          title="Due ${escapeHtml(item.due)}"
+        >
+          ${escapeHtml(deadline)}
+        </span>
+
+      </div>
+
+    </article>
+  `;
+}
+
+
+// ==========================================
+// Attention section with progressive display
+// ==========================================
+
+function renderAttentionSection(items, today) {
+
+  const attentionItems = sortAttention(
+    items.filter(item => needsAttention(item, today)),
+    today
+  );
+
+  const grid = document.getElementById("attention-grid");
+
+  const count = document.getElementById("attention-count");
+
+  const toggle = document.getElementById("attention-toggle");
+
+  const pageSize = 6;
+  let visibleCount = pageSize;
+
+  count.textContent = `${attentionItems.length} items`;
+
+  function updateCards() {
+
+    if (attentionItems.length === 0) {
+
+      grid.innerHTML = `
+        <div class="section-empty">
+          No work currently requires immediate attention.
+        </div>
+      `;
+
+      toggle.hidden = true;
+      return;
+    }
+
+    grid.innerHTML = attentionItems
+      .slice(0, visibleCount)
+      .map(item => renderAttentionCard(item, today))
+      .join("");
+
+    toggle.hidden = attentionItems.length <= pageSize;
+
+    const remaining =
+      attentionItems.length - visibleCount;
+
+    toggle.textContent = remaining > 0
+      ? `Show ${Math.min(pageSize, remaining)} more (${remaining} remaining)`
+      : "Show less";
+
+    toggle.setAttribute(
+      "aria-expanded",
+      String(visibleCount > pageSize)
+    );
+  }
+
+  toggle.onclick = () => {
+
+    if (visibleCount >= attentionItems.length) {
+      visibleCount = pageSize;
+    } else {
+      visibleCount += pageSize;
+    }
+
+    updateCards();
+  };
+
+  updateCards();
+}
+
+
+// ==========================================
+// Reusable table for grouped work
+// ==========================================
+
+function renderTable(items, today) {
+
+  return `
+    <div class="table-wrapper">
+
+      <table class="work-table">
+
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Title</th>
+            <th>Client</th>
+            <th>Brand</th>
+            <th>Type</th>
+            <th>Status</th>
+            <th>Priority</th>
+            <th>Owners</th>
+            <th>Due</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          ${items.map(item =>
+            renderRow(item, today)
+          ).join("")}
+        </tbody>
+
+      </table>
+
+    </div>
+  `;
+}
+
+// Organize jobs into priority subsections.
+function renderPriorityGroups(items, today) {
+
+  const priorities = [
+    "urgent",
+    "high",
+    "normal",
+    "low"
+  ];
+
+  return priorities.map(priority => {
+
+    const priorityItems = sortByPriority(
+      items.filter(item => item.priority === priority)
+    );
+
+    if (priorityItems.length === 0) {
+      return "";
+    }
+
+    return `
+      <section class="priority-group">
+
+        <div class="priority-heading ${priority}">
+          ${PRIORITY_LABELS[priority]}
+          · ${priorityItems.length} items
+        </div>
+
+        ${renderTable(priorityItems, today)}
+
+      </section>
+    `;
+
+  }).join("");
+}
+
+// Render the main collapsible groups.
+function renderWorkGroups(items, today) {
+
+  // Avoid duplicating jobs already shown in attention.
+  const remainingItems = items.filter(
+    item => !needsAttention(item, today)
+  );
+
+  const groups = [
+    {
+      title: "In progress",
+      status: "in_progress",
+      open: true
+    },
+    {
+      title: "Client review",
+      status: "client_review",
+      open: false
+    },
+    {
+      title: "To do",
+      status: "todo",
+      open: false
+    },
+    {
+      title: "Completed",
+      status: "done",
+      open: false
+    }
+  ];
+
+  document.getElementById("work-groups").innerHTML =
+    groups.map(group => {
+
+      const groupItems = sortByPriority(
+        remainingItems.filter(
+          item => item.status === group.status
+        )
+      );
+
+      const content = groupItems.length === 0
+        ? `<p class="section-empty">
+             No items in this section.
+           </p>`
+        : group.status === "done"
+          ? renderTable(groupItems, today)
+          : renderPriorityGroups(groupItems, today);
+
+      return `
+        <details
+          class="work-group ${
+            group.status === "done"
+              ? "completed-group"
+              : ""
+          }"
+          ${group.open ? "open" : ""}
+        >
+
+          <summary class="group-summary">
+
+            <span class="group-title">
+
+              ${group.title}
+
+              <span class="group-count">
+                ${groupItems.length} items
+              </span>
+
+            </span>
+
+            <span class="group-chevron"
+                  aria-hidden="true">
+              ⌄
+            </span>
+
+          </summary>
+
+          ${content}
+
+        </details>
+      `;
+
+    }).join("");
+}
+
+
+
 async function main() {
-  const res = await fetch("data/work-items.json");
-  const { today, items } = await res.json();
 
-  // Render the new summary cards
-  renderOverview(items, today);
+  try {
 
-  const clients = [...new Set(items.map((i) => i.client))];
+    const res = await fetch("data/work-items.json");
 
-  document.getElementById("subtitle").textContent =
-    `${items.length} items across ${clients.length} clients`;
+    if (!res.ok) {
+      throw new Error("Unable to load work data.");
+    }
 
-  document.getElementById("client-links").innerHTML = clients
-    .map((c) => `<a class="nav-link" href="#">${escapeHtml(c)}</a>`)
-    .join("");
+    const { today, items } = await res.json();
 
-  document.getElementById("rows").innerHTML =
-    items.map((item) => renderRow(item, today)).join("");
+    // Original client navigation
+    const clients = [
+      ...new Set(items.map(item => item.client))
+    ];
+
+    document.getElementById("subtitle").textContent =
+      `${items.length} items across ${clients.length} clients`;
+
+    document.getElementById("client-links").innerHTML =
+      clients.map(client => `
+        <a class="nav-link" href="#">
+          ${escapeHtml(client)}
+        </a>
+      `).join("");
+
+    // Render dashboard overview
+    renderOverview(items, today);
+
+    // Render high-priority work
+    renderAttentionSection(items, today);
+
+    // Render remaining work
+    renderWorkGroups(items, today);
+
+  } catch (error) {
+
+    console.error(error);
+
+    document.getElementById("attention-grid").textContent =
+      "Unable to load work data. Please refresh the page.";
+
+  }
 }
 
 main();

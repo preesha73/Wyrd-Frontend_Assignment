@@ -64,22 +64,34 @@
 
 </section>
 
-<table class="work-table">
-      <thead>
-        <tr>
-          <th>ID</th>
-          <th>Title</th>
-          <th>Client</th>
-          <th>Brand</th>
-          <th>Type</th>
-          <th>Status</th>
-          <th>Priority</th>
-          <th>Owners</th>
-          <th>Due</th>
-        </tr>
-      </thead>
-      <tbody id="rows"></tbody>
-    </table>
+
+<!-- High-priority work -->
+<section class="attention-section" id="attention-section">
+
+  <div class="section-heading">
+    <div>
+      <p class="section-eyebrow">Action required</p>
+      <h2>Needs attention</h2>
+    </div>
+
+    <span class="section-count" id="attention-count"></span>
+  </div>
+
+  <p class="section-description">
+    Overdue, blocked, urgent and due-today work.
+  </p>
+
+  <div class="attention-grid" id="attention-grid"></div>
+
+  <button class="show-more" id="attention-toggle" hidden>
+    Show all attention items
+  </button>
+
+</section>
+
+<!-- Remaining work grouped by status and priority -->
+<div id="work-groups"></div>
+
   </main>
 
   <script type="module" src="app.js"></script>
