@@ -724,6 +724,8 @@ document.querySelectorAll(
 
 });
 
+syncCustomDropdowns();
+
 if (isEmptyDataset) {
 
   attentionSection.hidden = true;
@@ -1139,19 +1141,299 @@ function setDatasetMode(mode) {
 }
 
 function setupDatasetControls() {
-
   document.getElementById("dataset-select")
     .addEventListener("change", event => {
-
       setDatasetMode(event.target.value);
-
     });
 
   document.getElementById("restore-data")
     .addEventListener("click", () => {
-
       setDatasetMode("normal");
+    });
+}
 
+
+// ==========================================
+// Custom dropdown controls
+// ==========================================
+
+function setupCustomDropdowns() {
+
+  const selectIds = [
+    "dataset-select",
+    "client-filter",
+    "priority-filter",
+    "status-filter"
+  ];
+
+  selectIds.forEach(id => {
+
+    const select = document.getElementById(id);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "custom-dropdown";
+
+    select.before(wrapper);
+    wrapper.appendChild(select);
+
+    select.hidden = true;
+
+    // Create the dropdown trigger.
+    const trigger = document.createElement("button");
+
+    trigger.type = "button";
+    trigger.className = "dropdown-trigger";
+
+    trigger.setAttribute("aria-expanded", "false");
+    trigger.setAttribute("aria-haspopup", "listbox");
+    trigger.setAttribute("aria-controls", `${id}-options`);
+
+    trigger.innerHTML = `
+      ${id === "dataset-select" ? `
+        <svg width="16" height="16"
+             viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.5"
+             stroke-linejoin="round"
+             aria-hidden="true">
+          <path d="m12 2 10 5-10 5L2 7l10-5Z"/>
+          <path d="m2 12 10 5 10-5"/>
+          <path d="m2 17 10 5 10-5"/>
+        </svg>
+      ` : ""}
+
+      <span class="dropdown-value"></span>
+
+      <svg class="dropdown-arrow"
+           width="14" height="14"
+           viewBox="0 0 24 24"
+           fill="none"
+           stroke="currentColor"
+           stroke-width="1.6"
+           aria-hidden="true">
+        <path d="m6 9 6 6 6-6"/>
+      </svg>
+    `;
+
+    // Create the options panel.
+    const menu = document.createElement("div");
+
+    menu.className = "dropdown-menu";
+    menu.id = `${id}-options`;
+    menu.hidden = true;
+
+    menu.setAttribute("role", "listbox");
+    menu.setAttribute(
+      "aria-label",
+      select.getAttribute("aria-label")
+    );
+
+    wrapper.append(trigger, menu);
+
+    function closeMenu(restoreFocus = false) {
+
+      menu.hidden = true;
+
+      trigger.setAttribute("aria-expanded", "false");
+
+      if (restoreFocus) trigger.focus();
+    }
+
+    wrapper.closeDropdown = closeMenu;
+
+    function openMenu() {
+
+      if (select.disabled) return;
+
+      document.querySelectorAll(".custom-dropdown")
+        .forEach(dropdown => {
+          dropdown.closeDropdown?.();
+        });
+
+      menu.hidden = false;
+
+      trigger.setAttribute("aria-expanded", "true");
+
+      const selected = menu.querySelector(
+        '[aria-selected="true"]'
+      );
+
+      (selected || menu.firstElementChild)?.focus();
+    }
+
+    function syncDropdown() {
+
+      const selectedOption =
+        select.options[select.selectedIndex];
+
+      const label = selectedOption?.textContent.trim() || "";
+
+      trigger.querySelector(".dropdown-value")
+        .textContent = label;
+
+      trigger.setAttribute(
+        "aria-label",
+        `${select.getAttribute("aria-label")}: ${label}`
+      );
+
+      trigger.disabled = select.disabled;
+
+      menu.querySelectorAll(".dropdown-option")
+        .forEach(option => {
+
+          const selected =
+            option.dataset.value === select.value;
+
+          option.setAttribute(
+            "aria-selected",
+            String(selected)
+          );
+
+        });
+
+      if (select.disabled) closeMenu();
+    }
+
+    // Generate options from the original select.
+    Array.from(select.options).forEach(option => {
+
+      const button = document.createElement("button");
+
+      button.type = "button";
+      button.className = "dropdown-option";
+      button.dataset.value = option.value;
+      button.tabIndex = -1;
+
+      button.setAttribute("role", "option");
+
+      const label = document.createElement("span");
+      label.textContent = option.textContent.trim();
+
+      const check = document.createElement("span");
+
+      check.className = "dropdown-check";
+      check.textContent = "✓";
+      check.setAttribute("aria-hidden", "true");
+
+      button.append(label, check);
+
+      button.addEventListener("click", () => {
+
+        select.value = option.value;
+
+        closeMenu(true);
+
+        select.dispatchEvent(
+          new Event("change", { bubbles: true })
+        );
+
+        syncDropdown();
+
+      });
+
+      menu.appendChild(button);
+
+    });
+
+    trigger.addEventListener("click", () => {
+
+      if (menu.hidden) {
+        openMenu();
+      } else {
+        closeMenu();
+      }
+
+    });
+
+    // Keyboard accessibility.
+    trigger.addEventListener("keydown", event => {
+
+      if (["ArrowDown", "ArrowUp"].includes(event.key)) {
+
+        event.preventDefault();
+        openMenu();
+
+      }
+
+    });
+
+    menu.addEventListener("keydown", event => {
+
+      const options = [
+        ...menu.querySelectorAll(".dropdown-option")
+      ];
+
+      const index = options.indexOf(document.activeElement);
+
+      switch (event.key) {
+
+        case "ArrowDown":
+          event.preventDefault();
+          options[(index + 1) % options.length]?.focus();
+          break;
+
+        case "ArrowUp":
+          event.preventDefault();
+          options[
+            (index - 1 + options.length) % options.length
+          ]?.focus();
+          break;
+
+        case "Home":
+          event.preventDefault();
+          options[0]?.focus();
+          break;
+
+        case "End":
+          event.preventDefault();
+          options[options.length - 1]?.focus();
+          break;
+
+        case "Escape":
+          event.preventDefault();
+          closeMenu(true);
+          break;
+
+        case "Tab":
+          closeMenu(true);
+          break;
+
+      }
+
+    });
+
+    document.addEventListener("click", event => {
+
+      if (!wrapper.contains(event.target)) {
+        closeMenu();
+      }
+
+    });
+
+    wrapper.addEventListener("focusout", event => {
+
+      if (!wrapper.contains(event.relatedTarget)) {
+        closeMenu();
+      }
+
+    });
+
+    select.addEventListener("change", syncDropdown);
+
+    wrapper.syncDropdown = syncDropdown;
+
+    syncDropdown();
+
+  });
+
+}
+
+function syncCustomDropdowns() {
+
+  document.querySelectorAll(".custom-dropdown")
+    .forEach(dropdown => {
+      dropdown.syncDropdown?.();
     });
 
 }
@@ -1199,11 +1481,11 @@ async function main() {
         </option>
       `).join("");
 
+
     setupInteractions();
-
-    setupDatasetControls();
-
-    renderDashboard();
+setupDatasetControls();
+setupCustomDropdowns();
+renderDashboard();
 
   } catch (error) {
 
