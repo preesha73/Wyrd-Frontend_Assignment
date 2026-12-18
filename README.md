@@ -1,58 +1,73 @@
-# Frontend assignment: "What do I do first?"
+# All Work — Production Dashboard
 
-This repo is a working copy of one screen from a production studio's work tracker: **All work**, a list of 50 jobs across 5 clients. Every item has the same visual weight, so the late and blocked work hides among the rest.
+A redesigned production work tracker that helps teams identify critical tasks, manage deadlines and prioritize their daily workload without navigating through a cluttered list of jobs.
 
-![The starting screen](docs/starting-screen.png)
+## Design rationale
 
-All names, clients and brands in this repo are made up.
+### The three questions at 10 AM
 
-## Your task
+**1. What needs my immediate attention?**
 
-**1. Decide what matters (in your notes).** Write down the 3 questions a person opening this screen at 10 am most wants answered.
+Overdue, blocked and urgent jobs are highlighted through summary cards and a dedicated "Needs attention" section. Critical jobs appear first, with clear visual indicators explaining why they require attention.
 
-**2. Redesign the screen so each of those questions can be answered in under 5 seconds.** You may remove, group, hide behind a click, or reorder anything. You may not drop information the person needs.
+**2. What needs to be delivered today?**
 
-**3. Build it here.** Change this page in place: HTML/CSS/JS, or move it to React or any framework you like. It must:
+A dedicated "Due today" summary card displays the number of unfinished jobs due on the current date. Clicking it reveals the relevant jobs, their assigned owners and deadlines.
 
-- work on a laptop screen and a phone screen, in light and dark themes
-- read the real data from `data/` (filters must work on the data, not on a hard-coded mockup)
-- show three states: normal, empty (no data), and overloaded (5x the normal data)
+**3. What should the team work on next?**
 
-**Time:** about 5 hours in total. Take up to 5 days.
+The remaining work is grouped by status and ordered by priority and deadline, allowing the team to identify its next tasks without scanning the entire dataset.
 
-**AI tools are allowed.** Add a short note on how you used them.
+### What I removed, grouped and moved
 
-## Run it
+- **Removed:** The flat, equally weighted presentation of all jobs. No original job fields were removed.
+- **Grouped:** Work into Needs attention, In progress, Client review, To do and Completed sections, with priority-based subsections.
+- **Moved:** Critical jobs and deadline information to the top of the page, while placing completed work in a collapsed section at the bottom.
+- **Simplified:** Search, filters and progressive disclosure reduce visual clutter while keeping every job accessible.
 
-No install needed. From this folder:
+I retained the original colour palette, typography and workspace identity to make the redesign feel like a natural improvement to the existing product.
+
+## Features
+
+- Interactive work summary cards
+- Priority and deadline-based sorting
+- Search and combined client, priority and status filters
+- Collapsible work groups
+- Progressive display of critical jobs
+- Responsive desktop and mobile layouts
+- Persistent light and dark themes
+- Normal, empty and overloaded dataset states
+- Theme-aware custom dropdown controls
+
+## Dataset states
+
+| State | Number of jobs |
+|---|---:|
+| Normal | 50 |
+| Empty | 0 |
+| Overloaded | 250 |
+
+The overloaded state is generated from five copies of the original dataset, with unique job IDs. The original JSON data remains unchanged.
+
+## Technologies
+
+HTML5, CSS3 and vanilla JavaScript.
+
+No additional dependencies or frameworks are required.
+
+## Run locally
 
 ```bash
 python3 -m http.server 8000
-# or: npx serve .
 ```
 
-Then open http://localhost:8000. (Opening `index.html` directly won't load the data, because browsers block `fetch` from `file://`.)
+Open http://localhost:8000 in your browser.
 
-## The data
+## AI usage
 
-- `data/work-items.json`: `today` (treat this as the current date) and the 50 `items`. Each has `id`, `title`, `client`, `brand`, `type`, `status` (`todo`, `in_progress`, `client_review`, `blocked`, `done`), `priority` (`low`, `normal`, `high`, `urgent`), `owners` (initials) and `due` (YYYY-MM-DD).
-- `data/people-and-clients.json`: who the initials belong to, and each client's brands.
+I used ChatGPT to explore dashboard layouts, refine information hierarchy, assist with JavaScript and CSS implementation, and identify edge cases. I guided the design decisions, including retaining the original visual identity and prioritizing critical work over decorative features.
 
-You may add fields if your design needs them; say which and why.
+## Links
 
-## How to submit
-
-1. Click **Use this template** (or fork) to make your own copy, and work there. Please don't open pull requests against this repo.
-2. Commit as you go: we read your commit history to see how the design changed.
-3. Deploy it (Vercel, Netlify or GitHub Pages) and send us:
-   - the link to your repo
-   - the live link
-   - a short note (max 1 page): your 3 questions, and what you removed, grouped and moved, and why.
-
-## What we look at
-
-- **Clarity and hierarchy:** the 3 questions are answerable at a glance; late work is obvious without reading.
-- **What you cut or grouped, and why:** clear reasons tied to what the person needs.
-- **Built page quality:** the live link works on phone and laptop, with real data and both themes.
-- **States and real data:** empty and overloaded states handled well.
-- **Consistency:** the same spacing, type sizes and colours throughout.
+- GitHub repository: https://github.com/preesha73/Wyrd-Frontend_Assignment
+- Live demo: To be added after deployment.
