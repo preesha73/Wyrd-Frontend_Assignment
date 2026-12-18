@@ -65,9 +65,9 @@ Open http://localhost:8000 in your browser.
 
 ## AI usage
 
-I used ChatGPT to explore dashboard layouts, refine information hierarchy, assist with JavaScript and CSS implementation, and identify edge cases. I guided the design decisions, including retaining the original visual identity and prioritizing critical work over decorative features.
+I used ChatGPT and Claude to explore dashboard layouts, refine information hierarchy, assist with JavaScript and CSS implementation, and identify edge cases. I guided the design decisions, including retaining the original visual identity and prioritizing critical work over decorative features.
 
 ## Links
 
 - GitHub repository: https://github.com/preesha73/Wyrd-Frontend_Assignment
-- Live demo: To be added after deployment.
+- Live demo: [Demo Link](https://wyrd-frontendassignment.vercel.app/)
