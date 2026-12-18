@@ -1194,3 +1194,203 @@ summary:focus-visible {
   }
 
 }
+
+/* ========================================
+   Dataset selector
+======================================== */
+
+.header-actions {
+  display: flex;
+  align-items: flex-end;
+  gap: 12px;
+}
+
+.dataset-control {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.dataset-control label {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-soft);
+}
+
+.dataset-control select {
+  min-height: 40px;
+  padding: 9px 12px;
+
+  background: var(--surface);
+  color: var(--ink);
+
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+
+.dataset-control select:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ========================================
+   Empty dataset state
+======================================== */
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+
+  padding: 64px 24px;
+  margin: 24px 0;
+
+  background: var(--surface);
+  border: 1px dashed var(--rule);
+  border-radius: 6px;
+
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  place-items: center;
+
+  width: 68px;
+  height: 68px;
+
+  background: var(--sidebar);
+  color: var(--ink-soft);
+
+  border: 1px solid var(--rule);
+  border-radius: 50%;
+
+  margin-bottom: 20px;
+}
+
+.empty-eyebrow {
+  margin: 0;
+
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+
+  color: var(--done);
+}
+
+.empty-state h2 {
+  margin: 8px 0;
+
+  font: 400 34px/1.2 var(--serif);
+  color: var(--ink);
+}
+
+.empty-description {
+  max-width: 340px;
+  margin: 4px 0 24px;
+
+  color: var(--ink-soft);
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.empty-action {
+  padding: 12px 20px;
+  min-height: 44px;
+
+  background: var(--sidebar);
+  border: 1px solid var(--rule);
+  border-radius: 4px;
+
+  color: var(--ink);
+  font: 12px var(--sans);
+  cursor: pointer;
+}
+
+.empty-action:hover {
+  border-color: var(--accent);
+}
+
+/* Disabled filters in empty state */
+
+.filter-toolbar :disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.overview-card:disabled {
+  cursor: default;
+  transform: none;
+}
+
+/* ========================================
+   Responsive dataset controls
+======================================== */
+
+@media (max-width: 600px) {
+
+  .header-content {
+    flex-wrap: wrap;
+  }
+
+  .header-actions {
+    width: 100%;
+    margin-bottom: 16px;
+  }
+
+  .dataset-control {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .dataset-control select {
+    width: 100%;
+    min-height: 44px;
+    font-size: 16px;
+  }
+
+  .empty-state {
+    padding: 40px 18px;
+  }
+
+  .empty-state h2 {
+    font-size: 28px;
+  }
+
+}
+
+/* Collapsible priority groups */
+
+.priority-heading {
+  cursor: pointer;
+  list-style: none;
+  min-height: 36px;
+}
+
+.priority-heading::-webkit-details-marker {
+  display: none;
+}
+
+.priority-chevron {
+  margin-left: auto;
+  font-size: 14px;
+  transition: transform 0.2s ease;
+}
+
+.priority-group[open] .priority-chevron {
+  transform: rotate(180deg);
+}
+
+.priority-heading:hover {
+  background: var(--surface-hover);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .priority-chevron {
+    transition: none;
+  }
+}

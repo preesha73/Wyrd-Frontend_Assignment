@@ -1,9 +1,12 @@
 // Renders the "All work" page from data/work-items.json.
 // This is the starting point of the assignment: change anything you like.
+
 const dashboard = {
   today: "",
   items: [],
   originalItems: [],
+  mode: "normal",
+
   filters: {
     search: "",
     client: "all",
@@ -12,6 +15,7 @@ const dashboard = {
     summary: "all"
   }
 };
+
 
 const STATUS_LABELS = {
   todo: "To do",
@@ -454,18 +458,30 @@ function renderPriorityGroups(items, today) {
       return "";
     }
 
-    return `
-      <section class="priority-group">
+    
+return `
+  <details class="priority-group"
+           ${priority === "high" || priority === "urgent"
+             ? "open"
+             : ""}>
 
-        <div class="priority-heading ${priority}">
-          ${PRIORITY_LABELS[priority]}
-          · ${priorityItems.length} items
-        </div>
+    <summary class="priority-heading ${priority}">
 
-        ${renderTable(priorityItems, today)}
+      ${PRIORITY_LABELS[priority]}
+      · ${priorityItems.length} items
 
-      </section>
-    `;
+      <span class="priority-chevron"
+            aria-hidden="true">
+        ⌄
+      </span>
+
+    </summary>
+
+    ${renderTable(priorityItems, today)}
+
+  </details>
+`;
+
 
   }).join("");
 }
@@ -688,6 +704,41 @@ function renderDashboard() {
       );
     });
 
+
+// Handle an empty dataset separately from filtered results.
+
+const isEmptyDataset = dashboard.items.length === 0;
+
+const emptyState = document.getElementById("empty-state");
+
+emptyState.hidden = !isEmptyDataset;
+
+document.querySelectorAll(
+  ".filter-toolbar input, " +
+  ".filter-toolbar select, " +
+  ".filter-toolbar button, " +
+  ".overview-card"
+).forEach(control => {
+
+  control.disabled = isEmptyDataset;
+
+});
+
+if (isEmptyDataset) {
+
+  attentionSection.hidden = true;
+  workGroups.hidden = true;
+  noResults.hidden = true;
+
+  document.getElementById("results-count").textContent =
+    "No jobs available";
+
+  document.getElementById("active-filter").textContent = "";
+
+  return;
+
+}
+
   // Handle no matching results.
   noResults.hidden = filteredItems.length !== 0;
 
@@ -758,7 +809,7 @@ function renderDashboard() {
 
   if (hasFilters) {
 
-    workGroups.querySelectorAll(".work-group")
+    workGroups.querySelectorAll(".work-group, .priority-group")
       .forEach(group => {
         group.open = true;
       });
@@ -1018,6 +1069,94 @@ function setupMobileNavigation() {
 }
 
 
+// ==========================================
+// Dataset simulation
+// ==========================================
+
+function generateOverloadedData(items) {
+
+  return Array.from({ length: 5 }, (_, batch) => {
+
+    return items.map(item => ({
+
+      ...item,
+
+      id: batch === 0
+        ? item.id
+        : `${item.id}-B${batch + 1}`,
+
+      owners: [...item.owners]
+
+    }));
+
+  }).flat();
+
+}
+
+function updateDatasetSubtitle() {
+
+  const clients = new Set(
+    dashboard.items.map(item => item.client)
+  );
+
+  document.getElementById("subtitle").textContent =
+    `${dashboard.items.length} items across ${clients.size} clients`;
+
+}
+
+function setDatasetMode(mode) {
+
+  dashboard.mode = mode;
+
+  switch (mode) {
+
+    case "empty":
+
+      dashboard.items = [];
+      break;
+
+    case "overloaded":
+
+      dashboard.items = generateOverloadedData(
+        dashboard.originalItems
+      );
+
+      break;
+
+    default:
+
+      dashboard.items = [...dashboard.originalItems];
+
+  }
+
+  document.getElementById("dataset-select").value = mode;
+
+  updateDatasetSubtitle();
+
+  // Reset filters when switching datasets.
+  resetFilters();
+
+}
+
+function setupDatasetControls() {
+
+  document.getElementById("dataset-select")
+    .addEventListener("change", event => {
+
+      setDatasetMode(event.target.value);
+
+    });
+
+  document.getElementById("restore-data")
+    .addEventListener("click", () => {
+
+      setDatasetMode("normal");
+
+    });
+
+}
+
+
 async function main() {
 
   try {
@@ -1061,6 +1200,8 @@ async function main() {
       `).join("");
 
     setupInteractions();
+
+    setupDatasetControls();
 
     renderDashboard();
 
